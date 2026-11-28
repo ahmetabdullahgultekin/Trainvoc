@@ -44,6 +44,11 @@ nginx/ssl/
 *.p12
 keystore.p12
 
+# Database dumps and local backups (never commit)
+TrainvocBackend/sql-queries/*-backup*.sql
+TrainvocBackend/sql-queries/*-no-sql.sql
+TrainvocClient/app/src/main/assets/database/backup-db/
+
 # Docker volumes
 postgres_data/
 postgres_words_data/
