@@ -4,9 +4,9 @@
 
 **TrainvocWeb** is a React-based web platform for multiplayer vocabulary games. It provides real-time multiplayer game sessions where users can compete against each other in vocabulary quizzes.
 
-> **Status (2026-07-15):** `npm audit` = **0 vulnerabilities**, 0 open Dependabot PRs/alerts. Current majors: TypeScript **6.0.3**, react-i18next **16.6.6**, lucide-react **1.24.0** (brand icons removed in v1 — Footer uses inline SVGs; deprecated icon names aliased in imports), radix/types/sharp patch-current (#107 #111 #112).
+> **Status (2026-11-29):** ⚠️ **50 open Dependabot advisories** (22 high, 25 medium, 3 low), all npm and all in this directory — the "0 alerts" line below is a July-2026 record, not the current state. Current majors: TypeScript **6.0.3**, react-i18next **16.6.6**, lucide-react **1.24.0** (brand icons removed in v1 — Footer uses inline SVGs; deprecated icon names aliased in imports), radix/types/sharp patch-current (#107 #111 #112).
 >
-> **Status (2026-06-05):** `npm audit` reports **0 vulnerabilities**. Security alerts were resolved (serialize-javascript pinned via `overrides`, plus non-breaking `npm audit fix` for ajv/vite/vitest/ws) and safe Dependabot patch bumps merged (axios, i18next, typescript, @types/react-dom, tailwindcss, @tailwindcss/postcss). **Breaking majors now LANDED:** `vite` 6→8 (rolldown runtime), `@vitejs/plugin-react` 4→6 (its v6 requires vite ^8), `@playwright/test` 1.57→1.60, `vitest` 4.0→4.1. Verified green: `npm run build`, `npm run test:run` (118/118), and 22/23 backend-independent e2e on playwright 1.60 (the single failure exercises `/play` + `/leaderboard`, which require the live Spring API not running locally — environmental, not a regression). See `../ROADMAP.md` Phase 4 for web launch.
+> **Status (2026-06-05):** `npm audit` reports **0 vulnerabilities**. Security alerts were resolved (serialize-javascript pinned via `overrides`, plus non-breaking `npm audit fix` for ajv/vite/vitest/ws) and safe Dependabot patch bumps merged (axios, i18next, typescript, @types/react-dom, tailwindcss, @tailwindcss/postcss). **Breaking majors now LANDED:** `vite` 6→8 (rolldown runtime), `@vitejs/plugin-react` 4→6 (its v6 requires vite ^8), `@playwright/test` 1.57→1.60, `vitest` 4.0→4.1. Verified green: `npm run build`, `npm run test:run` (118/118), and 22/23 backend-independent e2e on playwright 1.60 (the single failure exercises `/play` + `/leaderboard`, which require the live Spring API not running locally — environmental, not a regression). See GitHub milestone Phase 4 (and the dated snapshot in `../ROADMAP.md`) for web launch.
 
 ---
 
@@ -508,4 +508,4 @@ npm run build
 
 ---
 
-*Last Updated: January 22, 2026*
+*Last Updated: 2026-11-29 (status corrected; structure and patterns unchanged since the July-2026 rewrite)*

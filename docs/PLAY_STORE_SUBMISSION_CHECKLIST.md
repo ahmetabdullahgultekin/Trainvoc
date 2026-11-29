@@ -1,5 +1,11 @@
 # Google Play Store Submission Checklist
 
+> **Reviewed 2026-11-29.** Nothing below is done end-to-end yet: releases
+> `v1.3.0`–`v1.3.2` are **debug-signed** and cannot be uploaded, the upload
+> keystore does not exist yet (#61), and Play closed testing has not started
+> (#60/#65). Boxes are left unchecked on purpose — check them only when the
+> evidence exists.
+
 Complete this checklist before submitting Trainvoc to Google Play.
 
 ---
@@ -28,8 +34,8 @@ Complete this checklist before submitting Trainvoc to Google Play.
 - [ ] Google Play App Signing enrolled (recommended)
 
 ### 3. Build Release AAB
-- [ ] Version code incremented (current: 13)
-- [ ] Version name updated (current: 1.2.0)
+- [ ] Version code incremented (current: **16**)
+- [ ] Version name updated (current: **1.3.2**)
 - [ ] Release build generated:
   ```bash
   cd TrainvocClient

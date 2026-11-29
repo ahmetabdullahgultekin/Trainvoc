@@ -12,7 +12,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft — for review |
+| **Status** | **Partially implemented (2026-11-29):** S1 (algorithm + v19 persistence, #116), S2/S3 (Review Queue + quiz hook, #120) and S4 (backend `/api/v1/srs/*`) are merged, all behind `srs_engine_enabled` (default OFF). The original draft text below is kept; deviations are recorded in "S2 + S3 — implementation status". This row read "Draft — for review" until 2026-11-29. |
 | **Author** | Engineering (2026-06-05) |
 | **Reviewers** | (owner) |
 | **Feature flag** | `srs_engine_enabled` (default **OFF**) |
