@@ -17,33 +17,31 @@
 ### Understanding the Codebase
 
 ```
-/home/user/Trainvoc/
-├── TrainvocClient/          # Android app (Kotlin, Jetpack Compose)
+Trainvoc/
+├── TrainvocClient/          # Android app (Kotlin, Jetpack Compose, Room v19)
 │   ├── CLAUDE.md            # Detailed Android development guide
-│   ├── app/src/main/java/   # Source code
-│   └── docs/                # 70+ documentation files
-├── TrainvocWeb/             # Web frontend (React, TypeScript, Vite)
+│   ├── app/src/main/java/   # 344 Kotlin files (39 test files)
+│   └── docs/                # 63 Android-specific docs (largely historical)
+├── TrainvocWeb/             # Web frontend (React 19, TypeScript 6, Vite 8)
 │   ├── CLAUDE.md            # Web development guide
-│   └── src/                 # React components and pages
-├── TrainvocBackend/         # Server (Spring Boot 4, Java 21 LTS)
+│   └── src/                 # 113 TS/TSX files
+├── TrainvocBackend/         # Server (Spring Boot 4.1, Java 21 LTS)
 │   ├── CLAUDE.md            # Backend development guide
-│   └── src/                 # Controllers, services, models
-├── TODO.md / ROADMAP.md     # Stubs → work tracked in GitHub Issues/Milestones/Project #7
-├── README.md                # Public repository README
-├── ARCHITECTURE.md          # System architecture documentation
-├── CHANGELOG.md             # Version history
-├── CONTRIBUTING.md          # Contribution guidelines
-├── LICENSE                  # MIT License
-└── docs/history/            # Superseded analyses/reports (Jan 2026 snapshots)
+│   └── src/                 # 148 Java files (26 test files)
+├── tools/dictgen/           # Seed/manifest generator + word-id ledger (ids.lock.json)
+├── docs/                    # INDEX.md, design/, adr/, diagrams/, history/
+├── TODO.md / ROADMAP.md     # TODO is a stub; ROADMAP holds a dated snapshot → GitHub is the system of record
+├── README.md / ARCHITECTURE.md / CHANGELOG.md / CONTRIBUTING.md / BRANDING.md
+└── LICENSE                  # MIT License
 ```
 
 ### Component-Specific Guides
 
 Each module has its own `CLAUDE.md` with detailed information:
 
-1. **TrainvocClient/CLAUDE.md** - Android development, 257 Kotlin files, MVVM architecture
-2. **TrainvocWeb/CLAUDE.md** - React/TypeScript, 38 files, multiplayer game platform
-3. **TrainvocBackend/CLAUDE.md** - Spring Boot, 39 Java files, REST/WebSocket APIs
+1. **TrainvocClient/CLAUDE.md** - Android development, 344 Kotlin files, MVVM architecture
+2. **TrainvocWeb/CLAUDE.md** - React/TypeScript, 113 TS/TSX files, multiplayer game platform
+3. **TrainvocBackend/CLAUDE.md** - Spring Boot, 148 Java files, REST/WebSocket APIs
 
 ---
 
@@ -183,13 +181,15 @@ cd TrainvocBackend
 
 ## Critical Information
 
-### Current Project Status (refreshed 2026-07-15 — see GitHub [Milestones](https://github.com/ahmetabdullahgultekin/Trainvoc/milestones))
+### Current Project Status (measured 2026-11-29 — see GitHub [Milestones](https://github.com/ahmetabdullahgultekin/Trainvoc/milestones))
+
+See [ROADMAP.md](ROADMAP.md#where-we-are--measured-2026-11-29) for the full snapshot, the open risks and the proposed release plan.
 
 | Component | Build Status | Feature Completeness | Notes |
 |-----------|-------------|---------------------|-------|
-| **TrainvocClient** | Builds (clean checkout, #221 fixed) | ~85% of v1 | Games + TTS present (legacy "deleted/unwired" claims were STALE); auth + leaderboard shipped; unit suite 255 green |
-| **TrainvocWeb** | Builds; `npm audit` = **0 vulns** | ~80% | Multiplayer functional; security + safe dep bumps merged; Vitest + Playwright wired |
-| **TrainvocBackend** | Builds on JDK 21 LTS (Spring Boot 4.1.0) | ~85% | Dual DB working; test suite 248 green + blocking in CI (#106/#114); not yet deployed/hardened |
+| **TrainvocClient** | Builds (clean checkout, #221 fixed) | ~85% of v1 | 10 single-player games + 6-screen multiplayer UI; TTS and auth shipped; Room **v19**; FSRS merged but **dark** (`srs_engine_enabled` OFF by default); unit suite **279** green (last run 2026-07-15); released `1.3.2` / versionCode 16, debug-signed |
+| **TrainvocWeb** | Builds; Vitest + Playwright wired | ~80% | Multiplayer functional; **50 open Dependabot npm advisories** (22 high, 25 medium, 3 low) — the earlier "0 alerts" claim is no longer true; not deployed |
+| **TrainvocBackend** | Builds on JDK 21 LTS (Spring Boot 4.1.0) | ~90% of pre-deployment scope | Dual DB + v18 words mirror + numeric re-key; suite **261** green and blocking in CI; `/api/v1/srs/*` and `/api/words` pagination; **not deployed** (#80); DTO/versioning/auth enforcement open (#81) |
 
 ### Known Issues (corrected — prior entries here were stale)
 
@@ -199,18 +199,19 @@ cd TrainvocBackend
    - ✅ Clean-checkout build fixed (#221 — google-services plugin conditional).
    - ✅ Auth: Google Sign-In (#192), email-verify UI (#191), session timeout (#193).
    - ✅ Leaderboard: local "Your Progress" + honest "global coming soon" (#194).
-   - ⚠️ Cloud/Drive backup still local-only (honestly "coming soon").
-   - ✅ Unit-test suite fully green (255 tests, 0 failures) — #223 + v1.3.1 regression tests (#104).
+   - ⚠️ Cloud/Drive backup still local-only (honestly "coming soon") — #88/#89.
+   - ✅ Unit-test suite green: **279** after the FSRS UI work (#120); it was 255 at #223/#104.
+   - ⚠️ Every release so far is **debug-signed** until the keystore is wired (#61).
 
 2. **TrainvocWeb**
-   - ✅ Security alerts resolved; `npm audit` = 0; safe Dependabot patches merged.
+   - ⚠️ **50 open Dependabot advisories** (22 high, 25 medium, 3 low), all npm — this corrects the earlier "0 alerts" claim. A clean `npm audit` is the check to trust locally; Dependabot is authoritative for the repository.
    - No authentication implementation (by design until backend identity exists).
 
 3. **TrainvocBackend**
-   - SSL terminated at Nginx (disabled in-app by design).
-   - Auth wired (Firebase + JWT) but not yet enforced end-to-end.
-   - Rate limiting present (bucket4j); DTO layer / API versioning / pagination still deferred to backend-hardening phase.
-   - Not yet deployed — see the deployment milestone in GitHub [Milestones](https://github.com/ahmetabdullahgultekin/Trainvoc/milestones).
+   - SSL terminated at Nginx (disabled in-app by design); `TrainvocBackend/src/main/resources/keystore.p12` is currently **tracked in git** — PR #146 removes it, and the key should be rotated regardless.
+   - Auth wired (Firebase + JWT) but not yet enforced end-to-end (#81).
+   - Rate limiting present (bucket4j); pagination added to `/api/words`; DTO layer and `/api/v1` versioning for the remaining controllers are still open (#81).
+   - Not yet deployed (#80) — see the deployment milestone in GitHub [Milestones](https://github.com/ahmetabdullahgultekin/Trainvoc/milestones).
 
 ### Important Files to Know
 
@@ -318,12 +319,15 @@ psql -d trainvoc-words -f TrainvocBackend/sql-queries/trainvoc-words-db-for-post
 - Signing keys in `local.properties` (for release builds)
 - Google Play Services config in `google-services.json`
 
-**TrainvocBackend:** (see `.env.example`)
-- `DB_PASSWORD` - PostgreSQL password
-- `SECOND_DB_PASSWORD` - Words database password
-- `SSL_KEY_STORE_PASSWORD` - SSL keystore password
-- `CORS_ALLOWED_ORIGINS` - Allowed CORS origins (comma-separated)
-- `SPRING_PROFILES_ACTIVE` - Active profile (dev/prod)
+**TrainvocBackend:** see `TrainvocBackend/.env.example` (the root `.env.example` only carries deploy-script values: `DB_USER`, `DB_PASSWORD`, `DOMAIN`, `API_DOMAIN`, `CERTBOT_EMAIL`).
+- `DB_PRIMARY_URL` / `DB_PRIMARY_USERNAME` / `DB_PRIMARY_PASSWORD` - game database
+- `DB_SECONDARY_URL` / `DB_SECONDARY_USERNAME` / `DB_SECONDARY_PASSWORD` - words database
+- `JPA_DDL_AUTO` (`update` in dev), `JPA_SHOW_SQL`
+- `SSL_ENABLED`, `SSL_KEYSTORE_PATH`, `SSL_KEYSTORE_PASSWORD`
+- `RATE_LIMITING_ENABLED`, `RATE_LIMIT_REQUESTS`
+- `JWT_SECRET`, `JWT_EXPIRATION_MS`
+- `FIREBASE_ENABLED`, `FIREBASE_PROJECT_ID`, `FIREBASE_CREDENTIALS_PATH`
+- `CORS_ALLOWED_ORIGINS`, `SPRING_PROFILES_ACTIVE`, `SERVER_PORT`
 
 **TrainvocWeb:** (see `.env.example`)
 - `VITE_API_URL` - Backend API URL
@@ -335,27 +339,43 @@ psql -d trainvoc-words -f TrainvocBackend/sql-queries/trainvoc-words-db-for-post
 ### Documentation Priority
 
 1. Start with this file (root `CLAUDE.md`)
-2. Read component-specific `CLAUDE.md`
-3. Review `ARCHITECTURE.md` for system design
-4. Check `docs/history/` for superseded analyses (historical context only)
+2. `docs/INDEX.md` — the map of every document and its authority
+3. Read component-specific `CLAUDE.md`
+4. Review `ARCHITECTURE.md` for system design and `ROADMAP.md` for where we are
+5. Check `docs/history/` for superseded analyses (historical context only)
 
 ### Key Documentation
 
 | Document | Location | Purpose |
 |----------|----------|---------|
+| Docs index | `/docs/INDEX.md` | Map of all documentation |
 | Root CLAUDE.md | `/CLAUDE.md` | This file - overview |
 | Client CLAUDE.md | `/TrainvocClient/CLAUDE.md` | Android details |
 | Web CLAUDE.md | `/TrainvocWeb/CLAUDE.md` | React details |
 | Backend CLAUDE.md | `/TrainvocBackend/CLAUDE.md` | Spring Boot details |
+| Roadmap | `/ROADMAP.md` | Dated snapshot + proposed release plan |
 | Architecture | `/ARCHITECTURE.md` | System design |
 | Changelog | `/CHANGELOG.md` | Version history |
+| Branding | `/BRANDING.md` | Product and company strings |
 | History | `/docs/history/` | Superseded analyses/reports (Jan 2026 snapshots) |
 
 ---
 
 ## Session Notes
 
-### Latest Session: July 15, 2026 — evening (backend v18 mirror + full dependency modernization)
+### 2026-11-29 — documentation refresh (branch `docs/refresh-1129`)
+
+No code changed. Every core document was re-checked against git, the GitHub
+API and the working tree; stale status/count/version/path/command claims were
+corrected with dated notes rather than silent rewrites. Added `docs/INDEX.md`
+(document map) and a measured "Where we are" snapshot plus a proposed release
+plan in `ROADMAP.md`. Headline corrections: 344 Kotlin / 148 Java / 113 TS-TSX
+files (not 257/39/38), suites 279/261/118, Room v19 with FSRS dark, 30 open
+issues, 23 open PRs, **50 open npm advisories** (the "0 alerts" claim is false),
+`keystore.p12` and SQL dumps tracked on `master` (PR #146), default branch
+`master` (not `main`), Node 20+ and JDK 21 rather than Node 18 / JDK 17.
+
+### Previous Session: July 15, 2026 — evening (backend v18 mirror + full dependency modernization)
 
 **Shipped (all squash-merged, CI green; open PRs = 0, open Dependabot alerts = 0):**
 - **#96 PR-B (#108):** backend words DB mirrors the client v18 relational schema (entities in `words.model` — sibling package per persistence unit, fixing the dual-EMF ghost-table hazard), `WordSeedImporter` boots from the client's `seed_v18.json` (idempotent, absent-manifest-tolerant; Docker-context seeding gap tracked in the PR), words SQL script is DDL-only with real FKs. Backend suite 244 green. **PR-C (primary-DB progress/SRS re-key) remains — see #96 plan.**
@@ -498,28 +518,18 @@ psql -d trainvoc-words -f TrainvocBackend/sql-queries/trainvoc-words-db-for-post
 
 ### Remaining Work
 
-**High Priority (Play Store):**
-- [ ] Create feature graphic (1024x500 px)
-- [ ] Capture 2-8 app screenshots
-- [ ] Host privacy policy at public URL
-- [ ] Generate upload keystore
-- [ ] Complete Play Console forms (Data Safety, Content Rating)
-
-**High Priority (Deployment):**
-- [ ] Deploy to GCP Compute Engine VM
-- [ ] Configure SSL certificates for production
-- [ ] Verify production WebSocket connections (wss://)
-
-**Medium Priority:**
-- [ ] Migrate Android package ID to `com.rollingcatsoftware.trainvoc`
-- [ ] Phase 4: DRY & Code Deduplication (from Master Fix Plan)
-- [ ] Phase 5: Architecture Improvements
-- [ ] Add automated integration tests for WebSocket flows
-
-**Low Priority:**
-- [ ] Add WebSocket reconnection logic in frontend
-- [ ] Implement proper authentication (JWT)
-- [ ] Add comprehensive error handling for edge cases
+> **Superseded (2026-11-29):** this January-2026 list is kept as history. It
+> named GCP, which is decommissioned; JWT/Firebase auth is implemented; and the
+> package-id, keystore and Play Console items are open issues. The live list is
+> GitHub Issues plus [ROADMAP.md](ROADMAP.md#where-we-are--measured-2026-11-29):
+>
+> - Release signing / keystore (#61) — blocks any Play upload
+> - Secrets out of git and key rotation (PR #146)
+> - Dependency debt: 50 npm advisories, Dependabot PRs #135–#141, four
+>   long-lived refactor PRs #142–#145
+> - Backend deploy (#80) and hardening (#81)
+> - Play closed testing (#60) and production access (#65)
+> - Package-id decision (#66)
 
 ---
 
