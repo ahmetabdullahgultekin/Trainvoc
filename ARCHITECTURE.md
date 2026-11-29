@@ -1,5 +1,9 @@
 # Trainvoc System Architecture
 
+> **Reviewed 2026-11-29.** Facts below were checked against the code on that
+> date. Where a section describes a past state it says so. Schema, security and
+> endpoint details change often — re-check before relying on them.
+
 ## Table of Contents
 
 - [Overview](#overview)
@@ -297,7 +301,7 @@ and translation rows; no schema change.
 │ name             │      │ language_id (FK)             │
 └──────────────────┘      │ meaning (display cache)      │
                           │ level (CEFR) / note / POS    │
-                          │ SM-2 + favorites + stat_id   │
+                          │ SM-2 cache·favorites·stat_id │
                           │ UNIQUE(word, language_id)    │
                           └──────────────────────────────┘
                              │            │           │
@@ -312,6 +316,12 @@ and translation rows; no schema change.
 │ note / is_primary         │   "take" → sense 0: almak; sense 1: götürmek…
 └───────────────────────────┘
 ```
+
+Schema **v19** adds `review_schedule` (composite PK `word_id` + `user_id`,
+FK to `words.id` CASCADE, full FSRS card state and a sync flag) with
+`MIGRATION_18_19`, which seeds FSRS state lazily from legacy SM-2 history.
+The FSRS engine reads and writes that table only while `srs_engine_enabled`
+is ON (default OFF); the SM-2 fields on `words` remain the legacy path.
 
 `word_of_day` and `quiz_question_results` reference `words.id` with real
 FOREIGN KEYs (CASCADE). The seed database and manifest
@@ -358,12 +368,25 @@ tables from the manifest and carries all user progress over by lemma.
 └─────────────────┘
 ```
 
-**trainvoc-words database (Vocabulary)**:
+**trainvoc-words database (Vocabulary)** — since #108 it mirrors the Android
+relational schema (entities in `words.model`, a *sibling* package of `model`
+so the second persistence unit cannot scan game entities):
 
 ```
-Same structure as Android Room database
-(Words, Exams, Statistics)
+languages ──< words ──< word_translations (cross-lingual, sense_index)
+                │──< synonyms (same-language id pairs)
+                │──< word_exam_cross_ref
+word_of_day / quiz_question_results ──> words.id (real FKs)
 ```
+
+Seeded at boot by `WordSeedImporter` from the client's `seed_v18.json`
+(idempotent, tolerant of a missing manifest); the old INSERT dump was
+replaced by a DDL-only script with real foreign keys (`sql-queries/`).
+
+**Primary DB user tables** were re-keyed (#114) to the permanent numeric word
+ids: `user_word_progress`, `user_word_statistics` and `srs_schedule` use
+`BIGINT` word ids, and the SRS wire contract accepts numeric ids in
+`[1, 999999]` (per-device custom words ≥ 1,000,000 are not synced).
 
 ---
 
@@ -371,14 +394,17 @@ Same structure as Android Room database
 
 ### REST API Principles
 
-- **Resource-based URLs**: `/api/game/rooms`, `/api/words`
+- **Resource-based URLs**: `/api/game/rooms`, `/api/words`; the SRS endpoints are versioned at `/api/v1/srs/reviews` and `/api/v1/srs/schedule`
+- **Versioning**: only the SRS surface is `/api/v1` today; moving the rest is part of #81
+- **Pagination**: `GET /api/words` is opt-in paginated (default 50, max 500, stable id sort); no parameters keeps the full dump
 - **HTTP verbs**: GET (read), POST (create), PUT (update), DELETE (remove)
 - **JSON responses**: Consistent response format
 - **Error handling**: Standardized error messages
 
 ### WebSocket Protocol
 
-**Connection**: `ws://host:port/ws/game/{roomCode}`
+**Connection**: `ws://host:port/ws/game` (the room code travels in the message
+payload; the handler is registered in `WebSocketConfig`)
 
 **Message Format**:
 ```json
@@ -403,11 +429,13 @@ Same structure as Android Room database
 
 | Area | Status | Notes |
 |------|--------|-------|
-| Authentication | Missing | No user auth |
-| Authorization | Missing | Open endpoints |
-| HTTPS | Configurable | SSL disabled in dev |
-| Input Validation | Partial | Basic validation |
-| CORS | Permissive | Allows all origins |
+| Authentication | **Wired, not enforced** | Firebase ID tokens + JWT filter and `AuthController` exist; most endpoints still `permitAll` (#81) |
+| Authorization | Partial | `/api/v1/srs/*` is auth-gated in `SecurityConfig`; the rest is open (#81) |
+| HTTPS | Configurable | SSL is terminated at Nginx and disabled in-app by design |
+| Input Validation | Partial | Bean validation on DTOs where they exist (#81) |
+| Rate limiting | Present | bucket4j, `RATE_LIMITING_ENABLED`, 60 req/min default |
+| CORS | Scoped | `CORS_ALLOWED_ORIGINS` (prod default: `https://trainvoc.rollingcatsoftware.com`) |
+| Secrets | **At risk** | `keystore.p12` and SQL dumps are tracked on `master`; PR #146 removes them and the key must be rotated |
 
 ### Recommended Security Model
 
@@ -578,10 +606,13 @@ Client A          Backend           Database         Client B
 ## Related Documentation
 
 - [README.md](README.md) - Project overview
+- [docs/INDEX.md](docs/INDEX.md) - Map of all documentation
+- [ROADMAP.md](ROADMAP.md) - Where we are (dated) and the proposed release plan
 - [CONTRIBUTING.md](CONTRIBUTING.md) - How to contribute
 - [CLAUDE.md](CLAUDE.md) - AI development guide
+- [docs/design/srs-spaced-repetition-engine.md](docs/design/srs-spaced-repetition-engine.md) - SRS design
 - [TrainvocClient/docs/ARCHITECTURE.md](TrainvocClient/docs/ARCHITECTURE.md) - Android architecture
 
 ---
 
-*Last Updated: January 22, 2026*
+*Last Updated: 2026-11-29 (documentation refresh; system facts as of 2026-07-15 `master`)*

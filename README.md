@@ -22,11 +22,13 @@
 
 **Trainvoc** is a comprehensive vocabulary learning platform that combines a feature-rich Android application with a web-based multiplayer game system. Built for learners who want to master English-Turkish vocabulary through engaging, gamified experiences.
 
+> **Status (2026-11-29):** Android `1.3.2` (versionCode 16; releases so far are debug-signed), Room schema **v19**, FSRS spaced repetition merged but **dark behind `srs_engine_enabled` (default OFF)**. The backend builds and its suite is green but it is **not deployed**. Where the project stands and the proposed next versions: [ROADMAP.md](ROADMAP.md#where-we-are--measured-2026-11-29).
+
 ### Components
 
 | Component | Description | Tech Stack |
 |-----------|-------------|------------|
-| **TrainvocClient** | Android mobile app with offline support, gamification, and 10+ learning games | Kotlin, Jetpack Compose, Room |
+| **TrainvocClient** | Android mobile app with offline support, gamification, and 10 single-player games | Kotlin, Jetpack Compose, Room |
 | **TrainvocWeb** | Web platform for real-time multiplayer vocabulary games | React, TypeScript, Vite |
 | **TrainvocBackend** | Game server with REST API and WebSocket support | Java 21, Spring Boot 4, PostgreSQL |
 
@@ -36,10 +38,10 @@
 
 ### Mobile App (TrainvocClient)
 
-- **10 Interactive Games**: Multiple choice, word scramble, flip cards, speed match, and more
+- **10 Single-Player Games**: Multiple choice, flip cards, speed match, word scramble, fill-in-the-blank, listening quiz, picture match, spelling challenge, translation race, context clues
 - **Gamification**: Achievements, streaks, daily goals, and leaderboards
 - **Offline Learning**: Full functionality without internet connection
-- **Spaced Repetition**: SM-2 algorithm for optimal retention
+- **Spaced Repetition**: FSRS-5 engine (review queue + quiz hook) merged behind a default-off feature flag; legacy SM-2 scheduling still drives existing cards
 - **CEFR Levels**: A1 to C2 vocabulary categorization
 - **Cloud Sync**: Google Play Games integration
 - **Accessibility**: WCAG 2.1 AA compliant, screen reader support
@@ -112,7 +114,7 @@ For detailed architecture documentation, see [ARCHITECTURE.md](ARCHITECTURE.md).
 |------|---------|-----------|
 | Android Studio | Latest | TrainvocClient |
 | JDK | 21 (LTS) | TrainvocBackend |
-| Node.js | 18+ | TrainvocWeb |
+| Node.js | 20+ | TrainvocWeb |
 | PostgreSQL | 15+ | TrainvocBackend |
 
 ### Clone the Repository
@@ -174,9 +176,10 @@ psql -d trainvoc-words -f sql-queries/trainvoc-words-db-for-postgre.sql
 ```
 Trainvoc/
 ├── TrainvocClient/          # Android mobile application
-│   ├── app/                 # Android app module
-│   ├── docs/                # Documentation (70+ files)
+│   ├── app/                 # Android app module (Kotlin, Room v19)
 │   └── CLAUDE.md            # Development guide
+├── docs/                    # Design docs, ADRs, history (see docs/INDEX.md)
+├── tools/dictgen/           # Seed/manifest generator (word-id ledger)
 │
 ├── TrainvocWeb/             # React web application
 │   ├── src/                 # React components
@@ -238,11 +241,14 @@ Trainvoc/
 
 | Document | Description |
 |----------|-------------|
+| [docs/INDEX.md](docs/INDEX.md) | **Map of all documentation** — start here |
+| [ROADMAP.md](ROADMAP.md) | Where we are (dated) + proposed release plan |
+| [CHANGELOG.md](CHANGELOG.md) | Version history |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System design and data flow |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
 | [CLAUDE.md](CLAUDE.md) | AI-assisted development guide |
 | [TrainvocClient/README.md](TrainvocClient/README.md) | Android app documentation |
-| [docs/history/INVESTIGATION_REPORT.md](docs/history/INVESTIGATION_REPORT.md) | Codebase analysis (historical snapshot, Jan 2026) |
+| [docs/history/](docs/history/) | Superseded analyses (historical, Jan 2026 — not current) |
 
 ---
 
@@ -273,16 +279,19 @@ The phased plan is tracked in GitHub **[Milestones](https://github.com/ahmetabdu
 
 ### Shipped / done
 - [x] Core vocabulary learning (Android, offline-first)
-- [x] 11 single-player games + multiplayer UI
+- [x] 10 single-player games + 6-screen multiplayer UI
 - [x] Gamification system, stats, TTS
-- [x] Multiplayer web platform + real-time game server
-- [x] Clean-checkout build, honest "Learning Path", running unit-test suite
+- [x] Multiplayer web platform + real-time game server (local compose)
+- [x] Clean-checkout build, honest "Learning Path", green unit-test suites
 - [x] Auth: email/password **+ Google Sign-In**, email verification, session timeout
 - [x] Leaderboard: local "Your Progress" (global board pending backend)
-- [x] Web: **0 known vulnerabilities**
+- [x] Relational multilingual dictionary (Room v18→v19), backend words-DB v18 mirror
+- [x] FSRS spaced repetition (S1–S4) merged behind a default-off flag
+- [x] Three releases published (`v1.3.0`–`v1.3.2`, debug-signed)
 
 ### Next (see the GitHub Milestones for the full picture)
-- [ ] **Phase 0–2**: ship Android v1 to Google Play production (gated by the 14-day tester window — operator action)
+- [ ] **Hygiene first**: merge PR #146 (tracked keystore + SQL dumps out of the repo, rotate the key), rebase the four long-lived refactor PRs, clear the 50 open npm advisories in `TrainvocWeb`
+- [ ] **Phase 0–2**: ship Android v1 to Google Play production (gated by the 14-day tester window and release signing, #61 — operator action)
 - [ ] **Phase 3**: deploy + harden the backend (DTOs, API versioning, pagination, auth enforcement)
 - [ ] **Phase 4**: launch the web app against the live API
 - [ ] **Phase 5**: iOS (Compose Multiplatform / KMP candidate)
