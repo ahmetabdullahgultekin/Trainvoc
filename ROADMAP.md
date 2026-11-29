@@ -21,8 +21,8 @@ Everything in this section was read from git and the GitHub API on 2026-11-29.
 | SRS engine | FSRS S1–S4 merged, **dark behind `srs_engine_enabled` (default OFF)** |
 | Backend | Spring Boot 4.1.0 / Hibernate 7.4.1 on JDK 21; v18 words mirror + numeric re-key merged; **not deployed** |
 | Test suites (last recorded run, 2026-07-15) | client 279 green, backend 261 green, web 118 Vitest green + Playwright e2e |
-| Open issues | 30 |
-| Open pull requests | 23 |
+| Open issues | 34 |
+| Open pull requests | 23 (before #147, this refresh) |
 | Open Dependabot alerts | 50 — **all npm / `TrainvocWeb`** (22 high, 25 medium, 3 low) |
 | Milestones | 11 phases open, **0 closed** |
 | Last merged PR | #120 (2026-07-15) |

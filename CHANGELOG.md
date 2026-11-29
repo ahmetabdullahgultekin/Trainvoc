@@ -14,10 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   README, ROADMAP (new dated "Where we are" + proposed release plan),
   ARCHITECTURE, CONTRIBUTING, root and component `CLAUDE.md`, the Play Store
   checklist and the SRS design doc. New `docs/INDEX.md` maps every document.
-- Corrections of record: file counts (344 Kotlin / 148 Java / 113 TS-TSX),
+- Corrections of record: file counts (344 Kotlin / 148 Java / 119 TS-TSX),
   suites 279/261/118, Room v19 + FSRS dark, default branch `master`,
   Node 20+ / JDK 21, WebSocket path `/ws/game`, backend env names
-  `DB_PRIMARY_*`/`DB_SECONDARY_*`, 30 open issues, 23 open PRs, and
+  `DB_PRIMARY_*`/`DB_SECONDARY_*`, 34 open issues, 23 open PRs (before this
+  one), and
   **50 open npm advisories** (superseding the "0 alerts" claim).
 - Flagged, not fixed: `keystore.p12` + SQL dumps tracked on `master` (PR #146);
   release signing (#61) still blocks any Play upload.

@@ -24,7 +24,7 @@ Trainvoc/
 │   └── docs/                # 63 Android-specific docs (largely historical)
 ├── TrainvocWeb/             # Web frontend (React 19, TypeScript 6, Vite 8)
 │   ├── CLAUDE.md            # Web development guide
-│   └── src/                 # 113 TS/TSX files
+│   └── src/                 # 119 TS/TSX files (7 test files)
 ├── TrainvocBackend/         # Server (Spring Boot 4.1, Java 21 LTS)
 │   ├── CLAUDE.md            # Backend development guide
 │   └── src/                 # 148 Java files (26 test files)
@@ -40,7 +40,7 @@ Trainvoc/
 Each module has its own `CLAUDE.md` with detailed information:
 
 1. **TrainvocClient/CLAUDE.md** - Android development, 344 Kotlin files, MVVM architecture
-2. **TrainvocWeb/CLAUDE.md** - React/TypeScript, 113 TS/TSX files, multiplayer game platform
+2. **TrainvocWeb/CLAUDE.md** - React/TypeScript, 119 TS/TSX files, multiplayer game platform
 3. **TrainvocBackend/CLAUDE.md** - Spring Boot, 148 Java files, REST/WebSocket APIs
 
 ---
@@ -369,9 +369,10 @@ No code changed. Every core document was re-checked against git, the GitHub
 API and the working tree; stale status/count/version/path/command claims were
 corrected with dated notes rather than silent rewrites. Added `docs/INDEX.md`
 (document map) and a measured "Where we are" snapshot plus a proposed release
-plan in `ROADMAP.md`. Headline corrections: 344 Kotlin / 148 Java / 113 TS-TSX
-files (not 257/39/38), suites 279/261/118, Room v19 with FSRS dark, 30 open
-issues, 23 open PRs, **50 open npm advisories** (the "0 alerts" claim is false),
+plan in `ROADMAP.md`. Headline corrections: 344 Kotlin / 148 Java / 119 TS-TSX
+files (not 257/39/38), suites 279/261/118, Room v19 with FSRS dark, 34 open
+issues, 23 open PRs (before this one), **50 open npm advisories** (the "0 alerts"
+claim is false),
 `keystore.p12` and SQL dumps tracked on `master` (PR #146), default branch
 `master` (not `main`), Node 20+ and JDK 21 rather than Node 18 / JDK 17.
 
