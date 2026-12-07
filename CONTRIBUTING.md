@@ -46,8 +46,8 @@ Violations may result in temporary or permanent bans from the project. Report is
 
 | Component | Requirements |
 |-----------|-------------|
-| **TrainvocClient** | Android Studio, JDK 17+, Android SDK 35 |
-| **TrainvocWeb** | Node.js 18+, npm |
+| **TrainvocClient** | Android Studio, JDK 21, Android SDK 35 (compileSdk/targetSdk 35, minSdk 24) |
+| **TrainvocWeb** | Node.js 20+, npm (CI runs Node 20; Vite 8 needs ≥ 20.19) |
 | **TrainvocBackend** | JDK 21 (LTS), PostgreSQL 15+ |
 
 ### Fork and Clone
@@ -62,7 +62,7 @@ git remote add upstream https://github.com/ahmetabdullahgultekin/Trainvoc.git
 
 # Keep your fork updated
 git fetch upstream
-git checkout main
+git checkout master
 git merge upstream/main
 ```
 
@@ -102,6 +102,23 @@ psql -d trainvoc-words -f sql-queries/trainvoc-words-db-for-postgre.sql
 ./gradlew bootRun
 ```
 
+### Running the tests
+
+```bash
+# Android unit tests (JVM, no emulator)
+cd TrainvocClient && ./gradlew :app:testDebugUnitTest
+
+# Web unit + e2e
+cd TrainvocWeb && npm run test:run && npm run test:e2e
+
+# Backend
+cd TrainvocBackend && ./gradlew test
+```
+
+All three suites are blocking in CI (`.github/workflows/ci.yml`) on pushes and
+pull requests to `master`. Sizes as last recorded (2026-07-15): client 279,
+backend 261, web 118 Vitest.
+
 ---
 
 ## Development Workflow
@@ -109,7 +126,7 @@ psql -d trainvoc-words -f sql-queries/trainvoc-words-db-for-postgre.sql
 ### Branch Strategy
 
 ```
-main
+master
  │
  ├── feature/feature-name    # New features
  ├── bugfix/issue-123        # Bug fixes
@@ -117,12 +134,15 @@ main
  └── refactor/area-name      # Code refactoring
 ```
 
+`master` is the default and protected branch: never push to it and never
+force-push. Open a PR; squash-merge once CI is green.
+
 ### Creating a Branch
 
 ```bash
-# Update main
-git checkout main
-git pull upstream main
+# Update master
+git checkout master
+git pull upstream master
 
 # Create feature branch
 git checkout -b feature/your-feature-name
@@ -143,7 +163,7 @@ git checkout -b bugfix/issue-123-description
 
 ```bash
 git fetch upstream
-git checkout main
+git checkout master
 git merge upstream/main
 git checkout your-branch
 git rebase main
@@ -378,8 +398,8 @@ Add screenshots for UI changes.
 
 ```bash
 # Clean up local branch
-git checkout main
-git pull upstream main
+git checkout master
+git pull upstream master
 git branch -d your-branch-name
 
 # Delete remote branch (if applicable)
