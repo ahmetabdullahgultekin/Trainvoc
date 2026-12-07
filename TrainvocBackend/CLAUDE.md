@@ -109,13 +109,10 @@ TrainvocBackend/
 │   │   └── resources/
 │   │       ├── application.properties     # Environment-based config
 │   │       ├── application-dev.properties # Development profile
-│   │       ├── keystore.p12              # SSL keystore
 │   │       └── static/                   # Static files
 │   └── test/
 │       └── java/                         # Unit tests
-├── sql-queries/                          # Database scripts
-│   ├── trainvoc-backup.sql
-│   ├── trainvoc-words-backup.sql
+├── sql-queries/                          # Database schema scripts
 │   ├── trainvoc-mp-db-for-postgre.sql
 │   └── trainvoc-words-db-for-postgre.sql
 ├── .env.example                          # Environment variable template
