@@ -2,9 +2,12 @@ package com.gultekinahmetabdullah.trainvoc.worker
 
 import android.content.Context
 import android.util.Log
+import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.gultekinahmetabdullah.trainvoc.notification.NotificationHelper
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
 import java.util.Calendar
 
 /**
@@ -19,9 +22,11 @@ import java.util.Calendar
  * - Returns Result.failure() on permanent failures
  * - Logs all errors for debugging
  */
-class StreakAlertWorker(
-    context: Context,
-    params: WorkerParameters
+@HiltWorker
+class StreakAlertWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val notificationPrefs: com.gultekinahmetabdullah.trainvoc.notification.NotificationPreferences
 ) : CoroutineWorker(context, params) {
 
     companion object {
@@ -33,9 +38,7 @@ class StreakAlertWorker(
         return try {
             Log.d(TAG, "Starting streak alert worker")
 
-            val sharedPreferences =
-                applicationContext.getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
-            val streakAlertsEnabled = sharedPreferences.getBoolean("streak_alerts_enabled", true)
+            val streakAlertsEnabled = notificationPrefs.streakAlertsEnabled
 
             if (!streakAlertsEnabled) {
                 Log.i(TAG, "Streak alerts disabled, skipping")
@@ -43,8 +46,8 @@ class StreakAlertWorker(
             }
 
             // Get current streak data
-            val currentStreak = sharedPreferences.getInt("current_streak", 0)
-            val lastPracticeDate = sharedPreferences.getLong("last_practice_date", 0)
+            val currentStreak = notificationPrefs.currentStreak
+            val lastPracticeDate = notificationPrefs.lastPracticeDate
 
             if (currentStreak > 0) {
                 val calendar = Calendar.getInstance()

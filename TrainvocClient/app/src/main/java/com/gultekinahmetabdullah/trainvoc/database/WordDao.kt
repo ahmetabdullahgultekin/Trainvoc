@@ -154,6 +154,10 @@ interface WordDao {
     @Query("SELECT COUNT(*) FROM words WHERE language_id = 1")
     suspend fun getWordCount(): Int
 
+    // Get a single word at offset for memory-efficient pagination / word-of-the-day selection
+    @Query("SELECT * FROM words WHERE language_id = 1 ORDER BY id ASC LIMIT 1 OFFSET :offset")
+    suspend fun getWordAtOffset(offset: Int): Word?
+
     // Get the number of learned words
     @Query("""
         SELECT COUNT(*) FROM words w
@@ -439,11 +443,11 @@ interface WordDao {
      */
     @Query(
         """
-        SELECT w.*, t.sense_index, t.note AS translation_note, t.is_primary
+        SELECT w.*, t.sense_index AS sense_index, t.note AS translation_note, t.is_primary AS is_primary
         FROM word_translations t JOIN words w ON w.id = t.translated_word_id
         WHERE t.word_id = :wordId
         UNION ALL
-        SELECT w.*, t.sense_index, t.note AS translation_note, t.is_primary
+        SELECT w.*, t.sense_index AS sense_index, t.note AS translation_note, t.is_primary AS is_primary
         FROM word_translations t JOIN words w ON w.id = t.word_id
         WHERE t.translated_word_id = :wordId
         ORDER BY sense_index ASC, is_primary DESC
